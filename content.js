@@ -7,7 +7,7 @@
   const REPLACE_KEY = "replaceMode";
   const COAL_ATTACH_KEY = "coalHideAttachments";
   const ATTACH_USERS_KEY = "attachmentHideHandles";
-  const COAL_HANDLES = new Set(["gostphost", "njz"]);
+  const COAL_HANDLES = new Set(["gostphost"]);
   const STATS_KEY = "coalStats";
   const PROCESSED_ATTR = "data-rm-mute-processed";
   const MUTED_CLASS = "rm-mute-hidden";
@@ -420,7 +420,7 @@
     row.classList.add("rm-mute-revealed");
     row.classList.remove("rm-mute-soft");
     restoreOriginal(row);
-    clearForcedAttachments(row, row.dataset.rmHandle || "");
+    applyCoalAttachmentFilter(row, row.dataset.rmHandle || "", false);
     clearTimeout(row._rmReveal);
     row._rmReveal = setTimeout(() => {
       row.classList.remove("rm-mute-revealed");
@@ -511,21 +511,23 @@
     row.querySelectorAll(".rm-mute-swap, .rm-mute-cross, .rm-mute-cite-name").forEach((el) => el.remove());
     row.querySelectorAll(".rm-mute-avatar-hidden, .rm-mute-avatar-slot, .rm-mute-avatar-img, .rm-mute-name-hidden").forEach((el) => {
       el.classList.remove("rm-mute-avatar-hidden", "rm-mute-avatar-slot", "rm-mute-avatar-img", "rm-mute-name-hidden");
+      if (el.tagName === "IMG") {
+        el.style.removeProperty("display");
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("opacity");
+      }
     });
     row.classList.remove("rm-mute-replaced", "is-milady", "is-coal", "is-bible");
   }
 
   function clearForcedAttachments(row, handle) {
-    if (shouldHideAttachments(handle)) return;
-    row.classList.remove("rm-coal-no-attach");
-    row.querySelectorAll(".rm-coal-attach-hidden").forEach((el) => el.classList.remove("rm-coal-attach-hidden"));
+    applyCoalAttachmentFilter(row, handle, false);
   }
 
   function applyReplacement(row, on, info) {
-    if (!on || row.classList.contains("rm-mute-revealed")) {
-      restoreOriginal(row);
-      return;
-    }
+    // always start from the real row so a previous mode cannot stick
+    restoreOriginal(row);
+    if (!on || row.classList.contains("rm-mute-revealed")) return;
     const body = messageBody(row);
     if (body) stashOriginal(body);
     row.classList.add("rm-mute-replaced");
@@ -547,29 +549,34 @@
       swap.textContent = quote;
 
       const bodyEl = messageBody(row);
-      const imgs = [...row.querySelectorAll("img")].filter((img) => !bodyEl?.contains(img));
+      const imgs = [...row.querySelectorAll("img")].filter((img) => !bodyEl?.contains(img) && !isReplyPreviewMedia(img, row));
       const avatar = imgs[0] || null;
       const avatarWrap = avatar?.closest("a") || avatar?.parentElement;
-      if (avatarWrap && !row.querySelector(".rm-mute-cross")) {
-        avatarWrap.classList.add("rm-mute-avatar-hidden");
-        const cross = document.createElement("span");
-        cross.className = "rm-mute-cross";
-        cross.textContent = "✝️";
-        avatarWrap.parentElement?.insertBefore(cross, avatarWrap);
+      if (avatarWrap) {
+        avatarWrap.classList.add("rm-mute-avatar-slot");
+        avatarWrap.querySelectorAll("img").forEach((img) => {
+          img.classList.add("rm-mute-avatar-img");
+        });
+        if (!avatarWrap.querySelector(".rm-mute-cross")) {
+          const cross = document.createElement("span");
+          cross.className = "rm-mute-cross";
+          cross.setAttribute("aria-hidden", "true");
+          avatarWrap.appendChild(cross);
+        }
       }
 
       const name = row.querySelector(".author-chip") ||
-        [...row.querySelectorAll("a[href*='~']")].find((a) => !a.querySelector("img") && !bodyEl?.contains(a));
-      if (name) {
+        [...row.querySelectorAll("a[href*='~']")].find((a) => !a.querySelector("img") && !bodyEl?.contains(a) && !isReplyPreviewMedia(a, row));
+      if (name && !name.parentElement?.querySelector(".rm-mute-cite-name")) {
         name.classList.add("rm-mute-name-hidden");
-        if (!row.querySelector(".rm-mute-cite-name")) {
-          const citeEl = document.createElement("span");
-          citeEl.className = "rm-mute-cite-name";
-          citeEl.textContent = cite;
-          name.parentElement?.insertBefore(citeEl, name);
-        } else {
-          row.querySelector(".rm-mute-cite-name").textContent = cite;
-        }
+        const citeEl = document.createElement("span");
+        citeEl.className = "rm-mute-cite-name";
+        citeEl.textContent = cite;
+        name.parentElement?.insertBefore(citeEl, name);
+      } else if (name) {
+        name.classList.add("rm-mute-name-hidden");
+        const citeEl = name.parentElement?.querySelector(".rm-mute-cite-name");
+        if (citeEl) citeEl.textContent = cite;
       }
     } else if (replaceMode === "coal") {
       swap.className = "rm-mute-swap is-center";
@@ -581,11 +588,15 @@
     }
   }
 
-  function shouldHideAttachments(handle) {
+  function shouldHideAttachments(handle, row, force) {
     if (!handle) return false;
+    // per-user files is permanent: pause and eye do not reveal it
     if (attachmentHide.has(handle)) return true;
-    // global on: every muted user, including pause and eye reveal
+    if (row?.classList.contains("rm-mute-revealed")) return false;
+    if (!muteEnabled) return false;
+    // mute-time: global toggle, or a replacement mode while filtering is on
     if (coalHideAttachments && muted.has(handle)) return true;
+    if (force && muted.has(handle)) return true;
     return false;
   }
 
@@ -623,17 +634,28 @@
     return false;
   }
 
-  function applyCoalAttachmentFilter(row, handle, force) {
-    if (row.classList.contains("rm-mute-revealed")) {
-      row.classList.remove("rm-coal-no-attach");
-      row.querySelectorAll(".rm-coal-attach-hidden").forEach((el) => el.classList.remove("rm-coal-attach-hidden"));
-      return;
+  function attachmentSlot(el, row) {
+    let node = el;
+    while (node && node.parentElement && node.parentElement !== row) {
+      const parent = node.parentElement;
+      const outsideButtons = [...parent.querySelectorAll("button, .author-chip")].filter(
+        (n) => !node.contains(n)
+      );
+      if (outsideButtons.length) break;
+      const leftover = (parent.innerText || "").replace(node.innerText || "", "").trim();
+      if (leftover.length > 12) break;
+      node = parent;
     }
-    const on = !!force || shouldHideAttachments(handle);
+    return node;
+  }
+
+  function applyCoalAttachmentFilter(row, handle, force) {
+    const on = shouldHideAttachments(handle, row, force);
     row.classList.toggle("rm-coal-no-attach", on);
     const nodes = row.querySelectorAll(
       "img, video, audio, [class*='attachment'], [class*='Attachment'], [class*='media'], [class*='Media']"
     );
+    const hosts = new Set();
     nodes.forEach((el) => {
       const keep = isProfilePicture(el) || isReplyPreviewMedia(el, row);
       el.classList.toggle("rm-keep-avatar", isProfilePicture(el));
@@ -642,8 +664,12 @@
         el.classList.remove("rm-coal-attach-hidden");
         return;
       }
-      el.classList.toggle("rm-coal-attach-hidden", on);
+      hosts.add(attachmentSlot(el, row));
     });
+    row.querySelectorAll(".rm-coal-attach-hidden").forEach((el) => {
+      if (!hosts.has(el)) el.classList.remove("rm-coal-attach-hidden");
+    });
+    hosts.forEach((el) => el.classList.toggle("rm-coal-attach-hidden", on));
   }
 
   function processRow(row) {
@@ -969,6 +995,12 @@
         if (node.matches?.("div.message-row, div.draft-message")) {
           processRow(node);
           needs = true;
+        } else if (node.matches?.("img") || node.querySelector?.("img")) {
+          const row = node.closest?.("div.message-row, div.draft-message") || node.querySelector?.("div.message-row, div.draft-message");
+          if (row) {
+            processRow(row);
+            needs = true;
+          }
         } else if (node.querySelector?.("div.message-row, div.draft-message")) {
           needs = true;
         }

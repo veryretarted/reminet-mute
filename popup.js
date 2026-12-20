@@ -10,7 +10,7 @@
   const STATS_KEY = "coalStats";
 
   /** Known coalposters — "Remove coal" mutes these. Future versions may add more. */
-  const COAL_HANDLES = ["gostphost", "njz"];
+  const COAL_HANDLES = ["gostphost"];
 
   const listEl = document.getElementById("list");
   const emptyEl = document.getElementById("empty");
@@ -417,7 +417,13 @@
       }
     }
     const next = Array.from(have);
-    await chrome.storage.sync.set({ [STORAGE_KEY]: next });
+    const files = new Set(attachmentHide);
+    for (const h of COAL_HANDLES) files.add(h);
+    attachmentHide = files;
+    await chrome.storage.sync.set({
+      [STORAGE_KEY]: next,
+      [ATTACH_USERS_KEY]: Array.from(files),
+    });
     notifyTab({ type: "SET_LIST", handles: next });
     render(next);
     const label = coalBtn.textContent;
@@ -486,10 +492,11 @@
     const list = await getList();
     const kws = await getKeywords();
     const payload = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       mutedHandles: list.map(normalize).filter(Boolean).sort(),
       mutedKeywords: kws,
+      attachmentHideHandles: Array.from(attachmentHide).sort(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -515,6 +522,7 @@
       const text = await file.text();
       let handles = [];
       let kws = [];
+      let files = null;
 
       try {
         const data = JSON.parse(text);
@@ -525,6 +533,7 @@
           else if (Array.isArray(data.handles)) handles = data.handles;
           if (Array.isArray(data.mutedKeywords)) kws = data.mutedKeywords;
           else if (Array.isArray(data.keywords)) kws = data.keywords;
+          if (Array.isArray(data.attachmentHideHandles)) files = data.attachmentHideHandles;
         }
       } catch {
         handles = text.split(/[\n,]+/).map((s) => s.trim());
@@ -546,6 +555,17 @@
       );
 
       if (handles.length) await setList(handles, { merge });
+      if (files) {
+        const incoming = files.map(normalize).filter(Boolean);
+        if (merge) {
+          incoming.forEach((h) => attachmentHide.add(h));
+        } else {
+          attachmentHide = new Set(incoming);
+        }
+        await chrome.storage.sync.set({
+          [ATTACH_USERS_KEY]: Array.from(attachmentHide),
+        });
+      }
       if (kws.length) {
         if (merge) {
           const existing = await getKeywords();

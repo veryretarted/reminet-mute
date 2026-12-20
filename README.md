@@ -1,6 +1,6 @@
 # remiNET mute
 
-**v0.13.1** · Chrome & Firefox
+**v0.13.2** · Chrome & Firefox
 
 RemiliaNET global chat got too much coal?
 
@@ -15,7 +15,7 @@ RemiliaNET global chat got too much coal?
 - Hides **sent messages** and **live typing drafts**
 - **Remove coal** — one click mutes known coalposters
 - **Filtering behavior** — full removal, soft removal, milady, coal notice, or bible verse
-- **👁** — show one filtered message for 5 seconds
+- **Preview button [👁]** — show one filtered message for 5 seconds
 - **Hide attachments** — for everyone on the mute list, or per user
 - **Pause** — in the popup or on the status bar under Global Chat
 - **Export / Import** handles and keywords
@@ -32,9 +32,9 @@ RemiliaNET global chat got too much coal?
 | **Soft removal** | Message stays, greyed out |
 | **milady placeholder** | Time, avatar, and name stay. Text becomes `milady` |
 | **coal notice** | Time, avatar, and name stay. Text becomes a coal notice |
-| **bible verse** | Time, ✝️, citation, and a verse |
+| **bible verse** | Time stays. A cross in the avatar slot, citation in place of the name, verse in place of the text |
 
-Hover a filtered message → **👁** shows the original for 5 seconds.
+Hover a filtered message → preview button [👁] shows the original for 5 seconds.
 
 milady, coal notice, and bible verse always hide attachments.
 
@@ -42,9 +42,10 @@ milady, coal notice, and bible verse always hide attachments.
 
 ## Attachments
 
-- **Hide attachments** (popup) — hide files from everyone on the mute list, including while paused or revealed
-- **files** on a user — hide that user’s attachments even if the global toggle is off
-- Off, with no per-user box — attachments show when you pause or use **👁**
+- **Hide attachments** — hide files from everyone on the mute list while filtering is on. Pause and the preview button [👁] show them again.
+- **files** on a user — permanent. Stays hidden on pause and the preview button [👁].
+- Both off — attachments always show.
+- milady, coal notice, and bible verse hide attachments while filtering is on. Pause and the preview button [👁] follow the same rules.
 
 ---
 
@@ -52,12 +53,11 @@ milady, coal notice, and bible verse always hide attachments.
 
 **Remove coal** mutes a built-in list of known coalposters.
 
-In **v0.13.1**:
+In **v0.13.2**:
 
 - `@gostphost`
-- `@njz`
 
-It only *adds* those handles. It does not clear people you muted yourself. Future versions may add more names to the same button.
+It only *adds* those handles, and turns on **files** for them. It does not clear people you muted yourself. Future versions may add more names to the same button.
 
 ---
 
@@ -75,8 +75,8 @@ It only *adds* those handles. It does not clear people you muted yourself. Futur
 
 Download the build for your browser from [Releases](https://github.com/veryretarted/reminet-mute/releases):
 
-- **Chrome:** `reminet-mute-chrome-v0.13.1.zip`
-- **Firefox:** `reminet-mute-firefox-v0.13.1.zip`
+- **Chrome:** `reminet-mute-chrome-v0.13.2.zip`
+- **Firefox:** `reminet-mute-firefox-v0.13.2.zip`
 
 ### Chrome
 
@@ -107,11 +107,11 @@ You can also clone this repo and load the folder directly in Chrome.
 | Mute user | Hover message → **Mute**, or type a handle in the popup |
 | Block keyword | Popup → keyword field → **Block** |
 | Change look | Popup → **Filtering behavior** |
-| Show one message | Hover → **👁** (5 seconds) |
+| Show one message | Hover → preview button [👁] (5 seconds) |
 | Remove coal | Popup → **Remove coal** |
 | Unmute / remove keyword | Popup list buttons |
 | Pause filtering | Popup toggle, or **Pause** on the status bar |
-| Hide attachments | Popup toggle, or **files** on a user |
+| Hide attachments | Popup toggle (mute-time), or **files** on a user (permanent) |
 | Clear lists | **Clear all** under users or keywords |
 | Backup / restore | **Export list** / **Import list** |
 

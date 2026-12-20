@@ -64,21 +64,20 @@
 
 .rm-mute-btn {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(15, 23, 42, 0.75);
-  color: #e2e8f0;
+  border: 1px solid rgba(131, 29, 43, 0.35);
+  background: #f7cfd5;
+  color: #831d2b;
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
-  padding: 3px 7px;
-  border-radius: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
   cursor: pointer;
-  margin-left: 6px;
+  margin: 0;
   opacity: 0;
   transition: opacity 0.12s ease, background 0.12s ease, border-color 0.12s ease;
   vertical-align: middle;
   white-space: nowrap;
-  z-index: 5;
 }
 
 .message-row:hover .rm-mute-btn,
@@ -87,21 +86,11 @@
   opacity: 1;
 }
 
-.rm-mute-btn:hover {
-  background: rgba(239, 68, 68, 0.85);
-  border-color: rgba(239, 68, 68, 0.95);
-  color: #fff;
-}
-
-.rm-mute-btn[title^="Unmute"] {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #fff;
-}
-
+.rm-mute-btn:hover,
+.rm-mute-btn[title^="Unmute"],
 .rm-mute-btn[title^="Unmute"]:hover {
-  background: rgba(34, 197, 94, 0.85);
-  border-color: rgba(34, 197, 94, 0.95);
+  background: #831d2b;
+  border-color: #831d2b;
   color: #fff;
 }
 
@@ -116,7 +105,8 @@
 .message-row.rm-mute-soft .message-row__body,
 .message-row.rm-mute-soft .author-chip,
 .message-row.rm-mute-soft a[href*="~"],
-.message-row.rm-mute-soft img {
+.message-row.rm-mute-soft .message-row__body img,
+.message-row.rm-mute-soft .message-body img {
   opacity: 0.4;
 }
 .message-row.rm-mute-soft .rm-mute-btn,
@@ -164,18 +154,68 @@
 .rm-mute-swap.is-center {
   display: inline;
 }
+.message-row.is-bible .rm-mute-avatar-slot {
+  position: relative;
+  float: left;
+  display: block;
+  width: var(--chat-avatar, 1.32em);
+  height: var(--chat-avatar, 1.32em);
+  margin-top: 1px;
+  margin-right: var(--chat-gap, .5rem);
+  line-height: 0;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+}
+.message-row.is-bible .rm-mute-avatar-slot::before,
+.message-row.is-bible .rm-mute-avatar-slot::after,
+.message-row.is-bible .author-chip__avatar,
+.message-row.is-bible .rm-mute-avatar-slot img,
+.message-row.is-bible .rm-mute-avatar-img {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border: 0 !important;
+  content: none !important;
+}
 .rm-mute-cross {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
-  margin-left: -2px;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  line-height: 1;
-  flex-shrink: 0;
-  vertical-align: middle;
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.rm-mute-cross::before,
+.rm-mute-cross::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #7c3aed;
+  border-radius: 1px;
+}
+.rm-mute-cross::before {
+  width: 2px;
+  height: 78%;
+  transform: translate(-50%, -50%);
+}
+.rm-mute-cross::after {
+  width: 56%;
+  height: 2px;
+  transform: translate(-50%, -130%);
 }
 .rm-mute-cite-name {
   display: inline;
@@ -183,14 +223,11 @@
   font-weight: 600;
   color: #7c3aed;
   background: rgba(124, 58, 237, 0.1);
-  border-radius: 3px;
-  padding: 0 2px;
-  margin-right: 6px;
+  border-radius: 2px;
+  padding: 0 0.3em;
+  margin-right: var(--chat-gap, 0.5rem);
   vertical-align: baseline;
   line-height: inherit;
-}
-.message-row.is-bible .message-row__body {
-  display: inline;
 }
 .rm-mute-avatar-hidden,
 .rm-mute-name-hidden {
@@ -198,12 +235,15 @@
 }
 .message-row.rm-mute-replaced.is-milady .author-chip,
 .message-row.rm-mute-replaced.is-milady a[href*="~"],
-.message-row.rm-mute-replaced.is-milady img,
+.message-row.rm-mute-replaced.is-milady .message-row__body img,
+.message-row.rm-mute-replaced.is-milady .message-body img,
 .message-row.rm-mute-replaced.is-coal .author-chip,
 .message-row.rm-mute-replaced.is-coal a[href*="~"],
-.message-row.rm-mute-replaced.is-coal img {
+.message-row.rm-mute-replaced.is-coal .message-row__body img,
+.message-row.rm-mute-replaced.is-coal .message-body img {
   opacity: 0.4;
 }
+
 .rm-mute-eye:hover,
 .rm-mute-eye:active {
   background: #831d2b;
@@ -212,23 +252,25 @@
 }
 .rm-mute-eye {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(15, 23, 42, 0.85);
-  color: #fff;
+  border: 1px solid rgba(131, 29, 43, 0.35);
+  background: #f7cfd5;
+  color: #831d2b;
   font-size: 12px;
   line-height: 1;
-  padding: 3px 6px;
-  border-radius: 6px;
+  padding: 4px 7px;
+  border-radius: 999px;
   cursor: pointer;
-  margin-left: 4px;
+  margin: 0;
   opacity: 1;
 }
 
-.rm-coal-attach-hidden,
-.message-row.rm-coal-no-attach img:not(.rm-keep-media),
-.message-row.rm-coal-no-attach video:not(.rm-keep-media),
-.message-row.rm-coal-no-attach audio:not(.rm-keep-media) {
+.rm-coal-attach-hidden {
   display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
 }
 .message-row.rm-coal-no-attach .rm-keep-media,
 .message-row.rm-coal-no-attach .rm-keep-avatar {

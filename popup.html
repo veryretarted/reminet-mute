@@ -59,7 +59,7 @@
     <section class="toggle-row coal-attach-row">
       <div class="toggle-label">
         <strong>Hide attachments</strong>
-        <span>Automatically remove attached files from everyone on the mute list, even when paused or revealed. Off = only per-user file toggles apply.</span>
+        <span>Hide files from everyone on the mute list while filtering is on. Pause and the preview button [👁] show them again. Per-user files stays hidden.</span>
       </div>
       <label class="switch" title="Hide attachments from coal-list users even when paused">
         <input type="checkbox" id="coalAttachToggle" />
@@ -79,8 +79,9 @@
     </section>
 
     <section>
-      <div class="section-head">
+      <div class="section-head users-head">
         <span>Muted users</span>
+        <span class="pff-help" title="Persistent file filtering. Stays hidden even when filtering is paused or a message is shown with the preview button [👁]">PFF [?]</span>
         <button id="clearBtn" type="button" class="linkish" title="Unmute everyone">
           Clear all
         </button>
